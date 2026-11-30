@@ -40,7 +40,11 @@ class Neo4jTemporaryInstance(object):
         for i in range(300):
             time.sleep(0.5)
             try:
-                auth = os.environ.get('NEO4J_AUTH', 'neo4j/testing').split('/')
+                # NEO4J_AUTH is "user/password" (password may contain '/'); anything else, e.g. "none",
+                # falls back to the old fixed neo4j/testing credentials.
+                auth = os.environ.get('NEO4J_AUTH', 'neo4j/testing').split('/', 1)
+                if len(auth) != 2:
+                    auth = ['neo4j', 'testing']
                 self._db = init_db('bolt://{!s}:{!s}'.format(self.host, self.bolt_port), username=auth[0] or 'neo4j',
                                    password=auth[1] or 'testing', encrypted=False)
             except SocketError:

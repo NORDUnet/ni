@@ -14,7 +14,7 @@ try:
     test_db = nc.init_db(NEO4J_URI, NEO4J_USERNAME, NEO4J_PASSWORD)
     nc.graphdb._manager = test_db
 except ImproperlyConfigured:
-    from graphdb.testing import Neo4jTemporaryInstance
+    from norduni.graphdb.testing import Neo4jTemporaryInstance
     # Use test instance of the neo4j db
     neo4j_tmp = Neo4jTemporaryInstance.get_instance()
     nc.graphdb.manager = neo4j_tmp.db
