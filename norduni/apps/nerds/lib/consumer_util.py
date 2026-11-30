@@ -1,4 +1,5 @@
 import logging
+import random
 
 from django.contrib.auth.models import User
 from norduni.apps.noclook.models import NodeType, NodeHandle
@@ -13,7 +14,9 @@ def get_user(username='noclook'):
     try:
         user = User.objects.get(username=username)
     except User.DoesNotExist:
-        passwd = User.objects.make_random_password(length=30)
+        # User.objects.make_random_password was removed in Django 5.1
+        passwd = ''.join(random.SystemRandom().choice('abcdefghijklmnopqrstuvwxyz0123456789@#$%^&*(-_=+)')
+                         for _ in range(30))
         user = User.objects.create_user(username, '', passwd)
     return user
 
