@@ -25,7 +25,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-saml = ["djangosaml2~=1.11"]
+saml = ["djangosaml2~=1.11", "raven<7"]
+prod = ["djangosaml2~=1.11", "raven<7"]
 dev  = ["ipython", "pytest"]
 
 [project.scripts]
