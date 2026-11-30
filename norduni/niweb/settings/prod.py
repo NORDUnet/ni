@@ -5,7 +5,10 @@ import json
 try:
     # we first try to import a local config which can be customized, and fallback to the default/example config if it does not exist
     from norduni.apps.saml2auth import config_local as config
-except ImportError:
+except ModuleNotFoundError as e:
+    # Only fall back if config_local itself is missing; errors inside config_local must not be hidden
+    if e.name != 'norduni.apps.saml2auth.config_local':
+        raise
     from norduni.apps.saml2auth import config
 from norduni.niweb.settings.common import *
 
