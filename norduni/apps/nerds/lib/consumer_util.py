@@ -36,6 +36,35 @@ def get_node_type(type_name):
     return node_type
 
 
+def get_or_create_node_handle(node_name, node_type_name, node_meta_type, case_insensitive=True):
+    """
+    Gets or creates a NodeHandle by name and type.
+
+    Matches the name case-insensitively by default.
+    Raises NodeHandle.MultipleObjectsReturned if the name is not unique.
+    """
+    user = get_user()
+    node_type = get_node_type(node_type_name)
+    query = {
+        'node_type': node_type,
+        'defaults': {
+            'node_meta_type': node_meta_type,
+            'creator': user,
+            'modifier': user,
+            'node_name': node_name
+        }
+    }
+    if case_insensitive:
+        query['node_name__iexact'] = node_name
+    else:
+        query['node_name'] = node_name
+    node_handle, created = NodeHandle.objects.get_or_create(**query)
+    if created:
+        logger.info('Created node: %s', node_name)
+        activitylog.create_node(user, node_handle)
+    return node_handle
+
+
 def get_unique_node_handle(node_name, node_type_name, node_meta_type, allowed_node_types=None):
     """
     Takes the arguments needed to create a NodeHandle, if there already
