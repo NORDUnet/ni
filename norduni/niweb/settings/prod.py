@@ -1,14 +1,13 @@
 # -*- coding: utf-8 -*-
 
 from os import environ
+import importlib.util
 import json
-try:
-    # we first try to import a local config which can be customized, and fallback to the default/example config if it does not exist
+# we first try to import a local config which can be customized, and fallback to the default/example config if it does not exist.
+# Check for the file explicitly so that import errors inside config_local are raised, not hidden by the fallback.
+if importlib.util.find_spec('norduni.apps.saml2auth.config_local'):
     from norduni.apps.saml2auth import config_local as config
-except ModuleNotFoundError as e:
-    # Only fall back if config_local itself is missing; errors inside config_local must not be hidden
-    if e.name != 'norduni.apps.saml2auth.config_local':
-        raise
+else:
     from norduni.apps.saml2auth import config
 from norduni.niweb.settings.common import *
 
