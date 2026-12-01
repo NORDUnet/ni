@@ -6,7 +6,7 @@
 import argparse
 import csv
 import logging
-from . import utils
+from norduni.scripts import utils
 
 from django.core.exceptions import ObjectDoesNotExist
 from norduni.apps.noclook import helpers

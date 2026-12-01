@@ -23,7 +23,7 @@
 import os
 import json
 import argparse
-from . import django_setup
+from norduni.scripts import django_setup
 
 django_setup.nop()
 

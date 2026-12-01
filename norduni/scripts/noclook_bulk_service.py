@@ -1,4 +1,4 @@
-from . import utils
+from norduni.scripts import utils
 import argparse
 import logging
 from norduni.apps.noclook import helpers, forms

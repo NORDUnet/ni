@@ -1,4 +1,4 @@
-from . import utils
+from norduni.scripts import utils
 import argparse
 import csv
 import logging

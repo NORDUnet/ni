@@ -31,7 +31,7 @@ them to consume_juniper_conf().
 import sys
 import argparse
 import logging
-from . import utils
+from norduni.scripts import utils
 
 import norduni.graphdb as nc
 from norduni.apps.noclook import helpers
