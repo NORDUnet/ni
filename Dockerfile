@@ -9,9 +9,8 @@ WORKDIR /app
 ADD manage.py /app/manage.py
 ADD pyproject.toml /app/pyproject.toml
 ADD norduni /app/norduni
-ADD requirements /app/requirements
 RUN apk add --no-cache --virtual build-dependencies postgresql-dev musl-dev gcc python3-dev git && \
-      pip3 install --break-system-packages -r requirements/dev.txt && \
+      pip3 install --break-system-packages -e '.[dev]' && \
       apk del build-dependencies && \
       if [ ! -e /usr/bin/pip ]; then ln -s pip3 /usr/bin/pip ; fi && \
       if [[ ! -e /usr/bin/python ]]; then ln -sf /usr/bin/python3 /usr/bin/python; fi && \
