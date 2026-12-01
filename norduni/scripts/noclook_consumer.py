@@ -358,6 +358,7 @@ def purge_db():
 
 
 def main():
+    utils.init_cli_logging(logger)
     # User friendly usage output
     parser = argparse.ArgumentParser()
     parser.add_argument('-C', nargs='?', help='Path to the configuration file.')
@@ -393,11 +394,4 @@ def main():
 
 
 if __name__ == '__main__':
-    logger.propagate = False
-    logger.setLevel(logging.WARNING)
-    stream_handler = logging.StreamHandler()
-    stream_handler.setLevel(logging.DEBUG)
-    formatter = logging.Formatter('%(name)s - %(levelname)s - %(message)s')
-    stream_handler.setFormatter(formatter)
-    logger.addHandler(stream_handler)
     main()

@@ -20,6 +20,23 @@ from norduni.apps.noclook.models import NodeType, NodeHandle
 logger = logging.getLogger('noclook_utils')
 
 
+def init_cli_logging(cli_logger, propagate=False):
+    """
+    Log WARNING and above for cli_logger to stderr.
+
+    Called from the consumers' main() so it applies to both the console-script
+    entry points and `python -m`. Idempotent.
+    """
+    if cli_logger.handlers:
+        return
+    cli_logger.propagate = propagate
+    cli_logger.setLevel(logging.WARNING)
+    stream_handler = logging.StreamHandler()
+    stream_handler.setLevel(logging.DEBUG)
+    stream_handler.setFormatter(logging.Formatter('%(name)s - %(levelname)s - %(message)s'))
+    cli_logger.addHandler(stream_handler)
+
+
 def load_json(json_dir, starts_with='', with_filename=False):
     """
     Thinks all files in the supplied dir are text files containing json.
