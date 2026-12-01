@@ -20,6 +20,7 @@
 #       Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 #       MA 02110-1301, USA.
 
+import os
 import sys
 import random
 import datetime
@@ -267,10 +268,12 @@ def consume_noclook(nodes, relationships):
         MATCH (n:Node {handle_id: item.handle_id})
         SET n = item.props
         """
-    _run_batched(set_q, 'items', [p for p in all_props if p['handle_id'] not in failed], item_by_id)
+    failed |= _run_batched(set_q, 'items', [p for p in all_props if p['handle_id'] not in failed], item_by_id)
 
-    tot_nodes = len(node_items)
-    print('Added {!s} nodes.'.format(tot_nodes))
+    tot_failed = len(node_items) - len(valid_items) + len(failed)
+    print('Added {!s} nodes.'.format(len(node_items) - tot_failed))
+    if tot_failed:
+        print('Failed to add {!s} nodes, see log for details.'.format(tot_failed))
 
     # Relationships
     # Group by (type, sorted property keys) to preserve the original MERGE
@@ -307,25 +310,36 @@ def consume_noclook(nodes, relationships):
 
     tot_rels = sum(len(v) for v in rel_groups.values())
     print('Added {!s} relationships.'.format(tot_rels))
+    return tot_failed
 
 
 def run_consume(config_file):
     """
     Function to start the consumer from another script.
+    Returns the number of noclook backup nodes that could not be restored.
     """
+    failed = 0
     config = utils.init_config(config_file)
+    # Relative data paths are relative to the config file, as the consumer used to be run
+    # from the directory holding it.
+    config_dir = os.path.dirname(os.path.abspath(config_file))
+
+    def data_path(option):
+        value = config.get('data', option)
+        return os.path.join(config_dir, value) if value else value
+
     # juniper_conf
-    juniper_conf_data = config.get('data', 'juniper_conf')
+    juniper_conf_data = data_path('juniper_conf')
     remove_expired_juniper_conf = config.getboolean('delete_data', 'juniper_conf')
     juniper_conf_data_age = config.get('data_age', 'juniper_conf')
     # nmap services
-    nmap_services_py_data = config.get('data', 'nmap_services_py')
+    nmap_services_py_data = data_path('nmap_services_py')
     # nagios checkmk
-    nagios_checkmk_data = config.get('data', 'nagios_checkmk')
+    nagios_checkmk_data = data_path('nagios_checkmk')
     # cfengine report
-    cfengine_data = config.get('data', 'cfengine_report')
+    cfengine_data = data_path('cfengine_report')
     # noclook
-    noclook_data = config.get('data', 'noclook')
+    noclook_data = data_path('noclook')
     # Consume data
     if juniper_conf_data:
         data = utils.load_json(juniper_conf_data)
@@ -341,15 +355,16 @@ def run_consume(config_file):
         data = utils.load_json(cfengine_data)
         noclook_cfengine_consumer.insert(data)
     if config.has_option('data', 'nunoc_cosmos'):
-        data = utils.load_json(config.get('data', 'nunoc_cosmos'))
+        data = utils.load_json(data_path('nunoc_cosmos'))
         noclook_nunoc_consumer.insert_hosts(data)
     if noclook_data:
         nodes = utils.load_json(noclook_data, starts_with="node")
         relationships = utils.load_json(noclook_data, starts_with="relationship")
-        consume_noclook(nodes, relationships)
+        failed = consume_noclook(nodes, relationships)
     # Clean up expired data
     if remove_expired_juniper_conf:
         noclook_juniper_consumer.remove_juniper_conf(juniper_conf_data_age)
+    return failed
 
 
 def purge_db():
@@ -381,17 +396,21 @@ def main():
     if args.V:
         logger.setLevel(logging.INFO)
     # Insert data from known data sources if option -I was used
+    failed = 0
     if args.I:
         print('Inserting data...')
-        run_consume(args.C)
+        failed = run_consume(args.C)
     # end time
     end = datetime.datetime.now()
     timestamp_end = datetime.datetime.strftime(end, '%b %d %H:%M:%S')
-    print('%s noclook_consumer.py ran successfully.' % timestamp_end)
+    if failed:
+        print('%s noclook_consumer.py finished with %d failed nodes.' % (timestamp_end, failed))
+    else:
+        print('%s noclook_consumer.py ran successfully.' % timestamp_end)
     timedelta = end - start
     print('Total time: %s' % timedelta)
-    return 0
+    return 1 if failed else 0
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())
