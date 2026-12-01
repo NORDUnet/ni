@@ -45,7 +45,7 @@ TYPES = [
     ("site-owner", "Site Owner"),
     ("switch", "Switch"),
 ]
-if helpers.app_enabled("apps.scan"):
+if helpers.scan_enabled():
     TYPES.append(("/scan/queue", "Host scan"))
 
 
