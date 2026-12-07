@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 
 ## [Unreleased]
+### Changed
+- Restructured the code into an installable `norduni` Python package (`pip install -e '.[saml]'`). Source moved from `src/niweb/` and `src/scripts/` to `norduni/`; `manage.py` and `.env` are now in the repo root.
+- Dotted paths now start with `norduni.`: use `DJANGO_SETTINGS_MODULE=norduni.niweb.settings.prod` (or `.dev`) and `SAML_BACKEND=norduni.apps.saml2auth.middleware...`. Old values such as `niweb.settings.dev` in an existing `.env` make startup fail with `No module named 'niweb'`.
+- The main consumers and the backup producer are console scripts and can be run directly in the installed environment: `noclook-consumer`, `noclook-juniper-consumer`, `noclook-snap-consumer` and `noclook_producer`.
+- Scripts are now in `norduni/scripts/`. Run them with the virtualenv active, either by path (`python norduni/scripts/purge_router.py`) or as a module (`python -m norduni.scripts.purge_router`).
+- Default media and log locations moved with the code to `norduni/niweb/media` and `norduni/niweb/logs`; move existing uploads from `src/niweb/niweb/media/`.
 
 ## 2026-07-01
 ### Added

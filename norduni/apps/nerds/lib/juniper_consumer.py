@@ -25,7 +25,7 @@ REMOTE_IP_MATCH_CACHE = {}
 def insert_juniper_node(name, model, version, node_type='Router', hardware=None):
     logger.info('Processing {name}...'.format(name=name))
     user = nlu.get_user()
-    node_handle = nlu.get_unique_node_handle(name, node_type, 'Physical')
+    node_handle = nlu.get_or_create_node_handle(name, node_type, 'Physical')
     node = node_handle.get_node()
     node_dict = {'name': name, 'model': model, 'version': version}
     if hardware:
@@ -62,8 +62,10 @@ def _find_service(service_id):
 
 
 def auto_depend_services(handle_id, description, service_id_regex, _type='Port'):
-    if not service_id_regex or not description:
+    if not service_id_regex:
         return
+    if not description:
+        description = ''
     desc_services = service_id_regex.findall(description)
     for service_id in desc_services:
         service = _find_service(service_id)
@@ -215,7 +217,9 @@ def get_peering_partner(peering):
         if found > 1:
             logger.error('Found more than one Peering Partner with AS number %s', peer_properties['as_number'])
         if not peer_node:
-            node_handle = nlu.get_unique_node_handle(peer_properties['name'], 'Peering Partner', 'Relation')
+            # Peering Partners are unique per AS number, not per name. Several AS numbers
+            # can share a description, so always create a new node here.
+            node_handle = nlu.create_node_handle(peer_properties['name'], 'Peering Partner', 'Relation')
             peer_node = node_handle.get_node()
             helpers.set_noclook_auto_manage(peer_node, True)
             helpers.dict_update_node(user, peer_node.handle_id, peer_properties, peer_properties.keys())
@@ -229,7 +233,7 @@ def get_peering_partner(peering):
             peer_node = ph.get_node()
             break
         if not peer_node:
-            peer_nh = nlu.get_unique_node_handle(peer_properties['name'], 'Peering Partner', 'Relation')
+            peer_nh = nlu.get_or_create_node_handle(peer_properties['name'], 'Peering Partner', 'Relation')
             peer_node = peer_nh.get_node()
         if not peer_node.data.get('as_number'):
             logger.warning('Peering Partner %s without AS number created for peering: %s',
@@ -280,8 +284,8 @@ def insert_juniper_bgp_peerings(bgp_peerings):
             continue
         elif peering_type == 'external':
             peering_group_name = peering.get('group', 'Unknown Peering Group')
-            peering_group_handle = nlu.get_unique_node_handle(
-                peering_group_name, 'Peering Group', 'Logical')
+            peering_group_handle = nlu.get_or_create_node_handle(
+                peering_group_name, 'Peering Group', 'Logical', case_insensitive=False)
             peering_group_node = peering_group_handle.get_node()
             helpers.set_noclook_auto_manage(peering_group_node, True)
             insert_external_bgp_peering(peering, peering_group_node)

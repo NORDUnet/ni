@@ -3,7 +3,7 @@
 import sys
 import argparse
 import logging
-from . import utils
+from norduni.scripts import utils
 
 __author__ = 'lundberg'
 

@@ -2,7 +2,7 @@
 
 import argparse
 import logging
-from . import utils
+from norduni.scripts import utils
 
 from norduni.apps.noclook import helpers
 from norduni.apps.nerds.lib.consumer_util import address_is_a

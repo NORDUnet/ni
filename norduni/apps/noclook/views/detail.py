@@ -152,7 +152,7 @@ def firewall_detail(request, handle_id):
     dependent = firewall.get_dependent_as_types()
     dependencies = firewall.get_dependencies_as_types()
     relations = firewall.get_relations()
-    scan_enabled = helpers.app_enabled("apps.scan")
+    scan_enabled = helpers.scan_enabled()
     return render(request, 'noclook/detail/firewall_detail.html',
                   {'node_handle': nh, 'node': firewall, 'last_seen': last_seen, 'expired': expired,
                    'connections': connections, 'dependent': dependent,
@@ -178,7 +178,7 @@ def host_detail(request, handle_id):
     dependencies['docker_images'] = [dep for dep in dependencies.get('direct', [])]
 
     urls = helpers.get_node_urls(relations, dependent, dependencies)
-    scan_enabled = helpers.app_enabled("apps.scan")
+    scan_enabled = helpers.scan_enabled()
     return render(request, 'noclook/detail/host_detail.html',
                   {'node_handle': nh, 'node': host, 'last_seen': last_seen, 'expired': expired,
                    'relations': relations, 'dependent': dependent,
@@ -424,7 +424,7 @@ def pdu_detail(request, handle_id):
     relations = pdu.get_relations()
 
     urls = helpers.get_node_urls(pdu, connections, dependent, dependencies, relations, location_path)
-    scan_enabled = helpers.app_enabled("apps.scan")
+    scan_enabled = helpers.scan_enabled()
     return render(request, 'noclook/detail/pdu_detail.html',
                   {'node_handle': nh, 'node': pdu, 'last_seen': last_seen, 'expired': expired,
                    'connections': connections, 'dependent': dependent,
@@ -828,7 +828,7 @@ def switch_detail(request, handle_id):
     relations = switch.get_relations()
 
     urls = helpers.get_node_urls(switch, connections, dependent, dependencies, relations, location_path)
-    scan_enabled = helpers.app_enabled("apps.scan")
+    scan_enabled = helpers.scan_enabled()
     hw_name = "{}-hardware.json".format(switch.data.get('name', 'switch'))
     hw_attachment = helpers.find_attachments(handle_id, hw_name).first()
     if hw_attachment:

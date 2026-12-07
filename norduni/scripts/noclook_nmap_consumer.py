@@ -24,7 +24,7 @@ import sys
 import argparse
 from datetime import datetime
 import logging
-from . import utils
+from norduni.scripts import utils
 
 import norduni.graphdb as nc
 from norduni.apps.noclook import activitylog

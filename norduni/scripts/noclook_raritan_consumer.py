@@ -4,7 +4,7 @@
 import logging
 import argparse
 from configparser import SafeConfigParser
-from . import utils
+from norduni.scripts import utils
 from norduni.apps.noclook import helpers
 
 logger = logging.getLogger('noclook_consumer.checkmk')

@@ -23,7 +23,7 @@
 import sys
 import argparse
 import logging
-from . import utils
+from norduni.scripts import utils
 
 import norduni.graphdb as nc
 from norduni.graphdb.exceptions import MultipleNodesReturned

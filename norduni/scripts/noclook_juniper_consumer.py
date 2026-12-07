@@ -31,7 +31,7 @@ them to consume_juniper_conf().
 import sys
 import argparse
 import logging
-from . import utils
+from norduni.scripts import utils
 
 import norduni.graphdb as nc
 from norduni.apps.noclook import helpers
@@ -155,6 +155,7 @@ def remove_juniper_conf(data_age):
 
 
 def main():
+    utils.init_cli_logging(logger)
     parser = argparse.ArgumentParser()
     parser.add_argument('-C', nargs='?', help='Path to the configuration file.')
     parser.add_argument('--verbose', '-V', action='store_true', default=False)
@@ -176,12 +177,4 @@ def main():
 
 
 if __name__ == '__main__':
-    if not len(logger.handlers):
-        logger.propagate = False
-        logger.setLevel(logging.WARNING)
-        stream_handler = logging.StreamHandler()
-        stream_handler.setLevel(logging.DEBUG)
-        formatter = logging.Formatter('%(name)s - %(levelname)s - %(message)s')
-        stream_handler.setFormatter(formatter)
-        logger.addHandler(stream_handler)
     main()

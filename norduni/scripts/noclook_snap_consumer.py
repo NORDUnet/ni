@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 
-from . import utils
+from norduni.scripts import utils
 import argparse
 import logging
 from norduni.apps.noclook import helpers
@@ -130,6 +130,7 @@ def cli():
 
 
 def main():
+    utils.init_cli_logging(logger, propagate=True)
     args = cli()
 
     if args.verbose:
@@ -151,10 +152,4 @@ def main():
 
 
 if __name__ == '__main__':
-    logger.setLevel(logging.WARNING)
-    stream_handler = logging.StreamHandler()
-    stream_handler.setLevel(logging.DEBUG)
-    formatter = logging.Formatter('%(name)s - %(levelname)s - %(message)s')
-    stream_handler.setFormatter(formatter)
-    logger.addHandler(stream_handler)
     main()

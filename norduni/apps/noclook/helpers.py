@@ -865,6 +865,10 @@ def app_enabled(appname):
     return appname in django_settings.INSTALLED_APPS
 
 
+def scan_enabled():
+    return app_enabled("norduni.apps.scan")
+
+
 # Simple sorting that handles numbers such as 1-1 1-2 1-11
 convert = lambda text: int(text) if text.isdigit() else text
 alphanum_key = lambda key: [ convert(c) for c in re.split('([0-9]+)', key) ]

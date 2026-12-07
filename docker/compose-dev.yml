@@ -51,6 +51,9 @@ services:
       - REPORTS_TO=markus@nordu.net
       - LOGO_SUBTEXT=DOCKER
     env_file:
+      # The app's .env (repo root) is not mounted into /app, so pass it in as environment.
+      - path: ../.env
+        required: false
       - path: ./dotenv-local
         required: false
     volumes:

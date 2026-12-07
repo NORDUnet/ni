@@ -1,7 +1,7 @@
 import argparse
 import logging
 from datetime import date, timedelta
-from . import django_setup
+from norduni.scripts import django_setup
 
 django_setup.nop()
 

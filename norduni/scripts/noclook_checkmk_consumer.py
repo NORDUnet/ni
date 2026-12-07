@@ -25,7 +25,7 @@ import argparse
 from datetime import datetime, timedelta
 import re
 import logging
-from . import utils
+from norduni.scripts import utils
 
 from django.conf import settings as django_settings
 import norduni.graphdb as nc

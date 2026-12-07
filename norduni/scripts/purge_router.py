@@ -21,7 +21,7 @@
 
 import argparse
 import logging
-from . import utils
+from norduni.scripts import utils
 
 from norduni.apps.noclook import helpers
 import norduni.graphdb as nc
