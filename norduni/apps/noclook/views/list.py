@@ -255,6 +255,15 @@ def list_switches(request):
                   {'name': 'Switches', 'table': table, 'urls': urls})
 
 
+def _firewall_table(firewall, users):
+    ip_addresses = firewall.get('ip_addresses', ['No address'])
+    model = firewall.get('model')
+    os_version = firewall.get('os_version')
+    row = TableRow(firewall, model, os_version, ip_addresses, users, firewall.get('operational_state'))
+    _set_expired(row, firewall)
+    return row
+
+
 @login_required
 def list_firewalls(request):
     q = """
@@ -268,8 +277,8 @@ def list_firewalls(request):
     firewall_list = _filter_expired(firewall_list, request, select=lambda n: n.get('firewall'))
     urls = get_node_urls(firewall_list)
 
-    table = Table('Firewall', 'Model', 'Address', 'User')
-    table.rows = [_switch_table(item['firewall'], item['users']) for item in firewall_list]
+    table = Table('Firewall', 'Model', 'Version', 'Address', 'User', 'Operational state')
+    table.rows = [_firewall_table(item['firewall'], item['users']) for item in firewall_list]
     _set_filters_expired(table, request)
 
     return render(request, 'noclook/list/list_generic.html',
